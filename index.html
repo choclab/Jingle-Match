@@ -99,4 +99,3 @@ $('help').onclick=()=>{if(!busy)popup('How to play','Pick two cards. If they mat
 function restart(mode){if(busy)return;if((moves||first)&&scores[0]+scores[1]<9)popup('Start fresh?','This will clear your score and shuffle the cards.','New game',()=>start(mode),'Keep playing');else start(mode)}
 $('reset').onclick=()=>restart(team);$('solo').onclick=()=>team&&restart(false);$('teams').onclick=()=>!team&&restart(true);start(false)
 </script></html>
-<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"73949dcf14fb45d6836e9762c8f33aeb","r":1,"spa":2}' crossorigin="anonymous"></script>
