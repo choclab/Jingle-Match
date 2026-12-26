@@ -1,0 +1,102 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Jingle Match</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#102052,#22549b 56%,#88d3ee);color:white;font:bold 18px 'Trebuchet MS',Arial,sans-serif;text-align:center;min-height:100svh;display:grid;place-items:center}
+#scene,#snow{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:-1}#snow i{position:absolute;background:white;border-radius:50%;animation:fall linear infinite}@keyframes fall{from{transform:translateY(-5vh)}to{transform:translateY(102vh)}}
+main{width:min(94vw,110svh,1020px);padding:36px 0 22px}
+header,nav,.group,#stats{display:flex;align-items:center;justify-content:center}header,nav{justify-content:space-between}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:none;background:none;padding:0;transition:transform .16s}button:focus-visible{outline:4px solid #ffdc44;outline-offset:4px}button:active{transform:scale(.95)}.round,.group,#stats,.new{background:#102959eb;border:2px solid #91c8ff65;border-radius:40px;box-shadow:0 4px #10194160}
+.round{width:2.5em;height:2.5em;display:grid;place-items:center}.round svg,.new svg,.group svg,#stats svg{width:1.28em;height:1.28em;vertical-align:middle}
+h1{font:1000 clamp(32px,8.6svh,88px)/1.2 'Arial Rounded MT Bold',Arial,sans-serif;letter-spacing:.025em;margin:0;transform:rotate(-3deg);color:#fffdf0;-webkit-text-stroke:.023em currentColor;filter:drop-shadow(0 .065em #b4ddff) drop-shadow(0 .075em #0a2452)}h1 b{color:#ffdb4a;filter:drop-shadow(0 .06em #ed9125);font-weight:inherit;display:inline-block}
+#hint{margin:1.4vh 0 2.2vh;text-shadow:0 2px #113369;font-size:clamp(16px,2.4svh,23px)}
+nav{gap:8px;font-size:clamp(15px,2.1svh,19px)}.group{padding:4px}.group button,.new,#stats{display:flex;align-items:center;gap:.45em;padding:.55em 1em;border-radius:40px;white-space:nowrap}.group button[aria-pressed=true],.new,.primary{background:linear-gradient(#ffe979,#ffc335);color:#42251c;box-shadow:0 3px #cc7920}.new{border:2px solid #ffe985;padding:.72em 1em}#stats{padding:.84em 1.15em;gap:1em}#stats span{display:flex;align-items:center;gap:.38em}#stats span+span{border-left:1px solid #ffffff70;padding-left:1em}#stats strong,.active{color:#ffdf59}
+#board{display:grid;grid-template-columns:repeat(6,1fr);gap:clamp(8px,1.8svh,20px);margin:2.4svh auto 0;perspective:1400px}
+.card{position:relative;aspect-ratio: .94;transform-style:preserve-3d;transition:transform .34s;container-type:inline-size}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:14%;box-shadow:0 5px #900e35,0 9px 10px #0b245956;background:linear-gradient(135deg,#ff5657,#db1239);border:3px solid #fff6df;display:grid;place-items:center}
+.back:after{content:"";position:absolute;inset:5%;border:2px dashed #ffb598aa;border-radius:11%}
+.back svg{width:77%;margin-top:7%;filter:drop-shadow(0 4px 0 #a92a32)}
+.num{position:absolute;left:10%;top:8%;font-size:16cqw;text-shadow:0 2px #992746}
+.front{transform:rotateY(180deg);background:#fff9df;font-size:54cqw;box-shadow:0 5px #dfb875}
+.up{transform:rotateY(180deg)}.done .front{background:#caffeb;border-color:#58edbf;box-shadow:0 5px #189a86}.done .front:after{content:'✓';position:absolute;right:4%;top:4%;font-size:15cqw;background:#087961;width:1.4em;line-height:1.4;border-radius:50%}
+@media(hover:hover){button:hover:not(.up):not(:active){transform:translateY(-3px);filter:brightness(1.08)}}
+dialog{width:min(420px,92vw);padding:28px;border:5px solid white;border-radius:30px;background:#fff8e5;color:#153462;box-shadow:0 10px #8ebada;line-height:1.5}dialog::backdrop{background:#071437ab}h2{margin:0;font-size:32px}.primary{padding:12px 28px;border-radius:40px;margin:8px}.secondary{display:block;margin:18px auto 0}#burst{position:fixed;inset:0;pointer-events:none;overflow:hidden}#burst i{position:absolute;width:11px;height:16px}
+@media(max-width:790px){nav{flex-wrap:wrap}#stats{order:3;width:100%;padding:.5em}h1{font-size:8.2vw}.round{font-size:16px}.face{border-width:2px}}
+@media(max-aspect-ratio: 4/5){main{width:min(94vw,62svh)}#board{grid-template-columns:repeat(4,1fr);gap:10px;margin-top:14px}.card{aspect-ratio:1.14}.card:nth-child(17){grid-column:2}.back svg{width:64%}nav{font-size:14px}.group button,.new{padding:.62em .66em}#hint{margin:16px 0 12px}}
+@media(max-height:550px) and (orientation:landscape){main{padding:6px 0;width:min(95vw,141svh)}h1{font-size:7vh}#hint{margin:6px 0}nav{font-size:14px;flex-wrap:nowrap}#stats{order:0;width:auto;gap:6px;padding:8px}.group button,.new{padding:6px}.group svg,.new svg,#stats svg{display:none}.card{aspect-ratio:1.22}.back svg{width:58%}}
+@media(prefers-reduced-motion:reduce){#snow{display:none}*{transition:none!important}}
+</style>
+<div id=scene aria-hidden=true></div><div id=snow></div>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="star" viewBox="0 0 110 108">
+<path fill="#f49323" stroke="#fff4b1" stroke-width="3" d="M49 14Q55 2 61 14L72 35 96 39Q109 41 100 51L83 68 87 92Q89 105 77 99L55 88 33 99Q21 105 23 92L27 68 10 51Q1 41 14 39L38 35Z"/>
+<path fill="#ffda38" d="M49 14Q55 2 61 14L72 35 96 39Q107 41 98 48L79 64 83 88Q84 96 77 92L55 81 33 92Q26 96 27 88L31 64 12 48Q3 41 14 39L38 35Z"/>
+<path stroke="#fff7a7" stroke-width="5" stroke-linecap="round" d="M45 34L53 18M20 45L31 43"/>
+<g fill="#50213a"><ellipse cx="41" cy="54" rx="4" ry="6"/><ellipse cx="69" cy="54" rx="4" ry="6"/></g><path d="M49 61Q55 69 61 61" fill="none" stroke="#50213a" stroke-width="3" stroke-linecap="round"/><g fill="#ff9073"><ellipse cx="34" cy="62" rx="6" ry="3"/><ellipse cx="76" cy="62" rx="6" ry="3"/></g>
+<path fill="#fff8ce" d="M92 6l3 10 8 3-8 3-3 9-3-9-8-3 8-3zM10 74l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>
+</symbol></defs></svg>
+<main>
+<header><button class=round id=help aria-label="How to play">?</button><h1>Jingle <b>Match</b></h1><button class=round id=sound aria-label="Toggle sound"></button></header>
+<p id=hint aria-live=polite></p>
+<nav><div class=group><button id=solo>Solo</button><button id=teams>2 Teams</button></div><div id=stats></div><button class=new id=reset>New game</button></nav>
+<div id=board></div></main>
+<div id=burst></div><dialog id=modal><h2 id=title></h2><div id=copy></div><button class=primary id=yes></button><button class=secondary id=no>Keep playing</button></dialog>
+<script>
+const $=id=>document.getElementById(id),board=$('board'),modal=$('modal')
+function landscape(){
+let w=innerWidth,h=innerHeight,s='<svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">'
+for(let i=0;i<100;i++)s+='<text x="'+Math.random()*w+'" y="'+Math.random()*h*.84+'" fill="white" opacity=".65" font-size="'+(6+Math.random()*16)+'">✦</text>'
+function tree(x,y,k,c){
+s+='<g transform="translate('+x+' '+y+') scale('+k+')">'
+for(let i=3;i>0;i--)s+='<g transform="translate(0 '+(-200+i*45)+') scale('+(i*.32+.5)+')"><path fill="'+c+'" d="M0 -72Q-15 -22 -44 0Q0 22 44 0Q15 -22 0 -72"/><path fill="#cff4ff" d="M0 -72Q-15 -25 -37 -9Q-31 -2 -16 -10Q-4 3 10 -9Q24 -3 36 -10Q12 -35 0 -72"/></g>'
+s+='</g>'}
+for(let i=0;i<w+80;i+=40)tree(i,h*.94,.38+Math.random()*.6,'#286391')
+s+='<ellipse cx="'+w*.45+'" cy="'+h*1.12+'" rx="'+w+'" ry="'+h*.29+'" fill="#b8defa"/>'
+for(let x of [0,w]){tree(x+(x? -1:1)*w*.087,h*.97,h/425,'#10577a');tree(x,h,h/320,'#083f60');s+='<ellipse cx="'+x+'" cy="'+h*1.1+'" rx="'+w*.65+'" ry="'+h*.21+'" fill="#e5f7ff"/>'}
+let count=Math.max(10,Math.round(w/55)),wire='',bulbs=''
+for(let i=0;i<=count;i++){let x=i*w/count,y=-6+28*Math.abs(Math.sin(3*Math.PI*i/count)),c=['#ff5e72','#ffdb52','#65f3cd','#91caff'][i%4]
+wire+=(i?'L':'M')+x+' '+y
+bulbs+='<g transform="translate('+x+' '+y+') rotate('+20*Math.sin(i)+')"><rect x="-5" y="-1" width="10" height="10" rx="2" fill="#071937"/><ellipse cy="16" rx="7" ry="10" fill="'+c+'" style="filter:drop-shadow(0 0 7px '+c+')"/><ellipse cx="-2" cy="14" rx="2" ry="4" fill="white" opacity=".8"/></g>'}
+$('scene').innerHTML=s+'<path d="'+wire+'" stroke="#081839" stroke-width="4" fill="none"/>'+bulbs+'</svg>'}
+landscape();onresize=landscape
+for(let i=0;i<50;i++){let d=2+Math.random()*5;$('snow').innerHTML+='<i style="left:'+Math.random()*100+'%;width:'+d+'px;height:'+d+'px;animation-duration:'+ (20-d*1.6)+'s;animation-delay:-'+Math.random()*20+'s"></i>'}
+function icon(d){return '<svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'}
+$('solo').insertAdjacentHTML('afterbegin',icon('M5 21v-2a7 6 0 0 1 14 0v2M16 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0'))
+$('teams').insertAdjacentHTML('afterbegin',icon('M1 21v-2a7 6 0 0 1 14 0v2M12 7a4 4 0 1 1-8 0 4 4 0 1 1 8 0M16 3q7 4 0 8M18 14q5 1 4 7'))
+$('reset').insertAdjacentHTML('afterbegin',icon('M3 10a9 9 0 1 1 2 8M3 4v6h6'))
+let muted=false,ctx,team=false,turn,moves,scores,first,busy,timer
+function soundIcon(){$('sound').innerHTML=icon('M3 9h4l5-5v16l-5-5H3Z '+(muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8M19 5q7 7 0 14'));$('sound').setAttribute('aria-pressed',!muted)}
+soundIcon()
+function music(...notes){if(muted)return;try{ctx??=new AudioContext();ctx.resume();notes.forEach((f,i)=>{let oscillator=ctx.createOscillator(),gain=ctx.createGain(),t=ctx.currentTime+i*.115;oscillator.frequency.value=f;oscillator.connect(gain).connect(ctx.destination);gain.gain.setValueAtTime(.07,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.38);oscillator.start(t);oscillator.stop(t+.4)})}catch{}}
+$('sound').onclick=()=>{muted=!muted;soundIcon();music(784,988)}
+let names=['Elves','Reindeer']
+function statusBar(){
+$('hint').textContent=scores[0]+scores[1]===9?'All nine pairs found!':team?names[turn]+', pick two cards!':'Flip two cards to find a matching pair!'
+$('stats').innerHTML=team?names.map((n,i)=>'<span class="'+(turn===i?'active':'')+'">'+n+' <strong>'+scores[i]+'</strong></span>').join(''):'<span>'+icon('M3 6h13v15H3ZM8 3h13v14h-2')+' Pairs <strong>'+scores[0]+'/9</strong></span><span>Moves <strong>'+moves+'</strong></span>'}
+function shuffle(a){for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(mode){
+clearTimeout(timer);team=mode;turn=moves=0;scores=[0,0];first=null;busy=false;board.replaceChildren()
+$('solo').setAttribute('aria-pressed',!team);$('teams').setAttribute('aria-pressed',team);statusBar()
+let items=shuffle(['🎅 Santa','🎄 Tree','🎁 Present','⛄ Snowman','🦌 Reindeer','🔔 Bell','🍪 Biscuit','🧦 Sock','🛷 Sled','🧝 Elf','🐧 Penguin','🍭 Lolly','🧸 Teddy','🌟 Star','🥕 Carrot','❄️ Snowflake']).slice(0,9)
+shuffle([...items,...items]).forEach((item,i)=>{
+let b=document.createElement('button');b.className='card';b.dataset.name=item.split(' ')[1];b.dataset.id=i+1;b.setAttribute('aria-label','Card '+(i+1))
+b.innerHTML='<span class="face back"><span class=num>'+(i+1)+'</span><svg viewBox="0 0 110 108"><use href="#star"/></svg></span><span class="face front">'+item.split(' ')[0]+'</span>'
+b.onclick=()=>flip(b);board.append(b)})}
+function flip(b){
+if(busy||b.classList.contains('up'))return
+b.classList.add('up');b.setAttribute('aria-label',b.dataset.name);music(first?660:523)
+if(!first){first=b;return}
+let a=first;first=null;busy=true;moves++;let match=a.dataset.name===b.dataset.name
+statusBar()
+timer=setTimeout(()=>{
+if(match){scores[turn]++;for(let x of [a,b]){x.classList.add('done');x.setAttribute('aria-label',x.dataset.name+' matched');x.setAttribute('aria-disabled',true)}music(784,988,1175);confetti(b)}
+else{for(let x of [a,b]){x.classList.remove('up');x.setAttribute('aria-label','Card '+x.dataset.id)}if(team)turn=1-turn;music(392,330)}
+statusBar();busy=false
+if(scores[0]+scores[1]===9){music(659,659,659,659,784,523,587,659);popup(team?names[+(scores[1]>scores[0])]+' win!':'You did it!',(team?'Elves '+scores[0]+' • Reindeer '+scores[1]:'You found all 9 pairs in '+moves+' moves!')+'<p>🎄 Happy holidays, Year 3! 🎄</p>','Play again',()=>start(team),'See board')}
+},match?360:1250)}
+function confetti(b){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return
+let r=b.getBoundingClientRect();for(let i=0;i<24;i++){let p=document.createElement('i');p.style.cssText='left:'+(r.left+r.width/2)+'px;top:'+(r.top+r.height/2)+'px;background:'+['gold','salmon','aquamarine','white'][i%4];$('burst').append(p);let x=Math.random()*230-115;p.animate([{transform:'translate(0,0)'},{transform:'translate('+x+'px,-100px) rotate(220deg)'},{transform:'translate('+x*1.5+'px,120px) rotate(500deg)',opacity:0}],850).onfinish=()=>p.remove()}}
+function popup(t,msg,label,action,cancel){$('title').textContent=t;$('copy').innerHTML='<p>'+msg+'</p>';$('yes').textContent=label;$('yes').onclick=()=>{modal.close();action?.()};$('no').hidden=!cancel;$('no').style.display=cancel?'block':'none';$('no').textContent=cancel;$('no').onclick=()=>modal.close();modal.showModal()}
+$('help').onclick=()=>{if(!busy)popup('How to play','Pick two cards. If they match, you keep the pair. If they don’t, remember where they were!<p><b>Solo</b> • Find all 9 pairs in as few moves as you can.</p><p><b>2 Teams</b> • Split into Elves and Reindeer. Call out two numbers. A match earns another turn. A miss swaps teams. Most pairs wins!</p>','Got it!')}
+function restart(mode){if(busy)return;if((moves||first)&&scores[0]+scores[1]<9)popup('Start fresh?','This will clear your score and shuffle the cards.','New game',()=>start(mode),'Keep playing');else start(mode)}
+$('reset').onclick=()=>restart(team);$('solo').onclick=()=>team&&restart(false);$('teams').onclick=()=>!team&&restart(true);start(false)
+</script></html>
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"73949dcf14fb45d6836e9762c8f33aeb","r":1,"spa":2}' crossorigin="anonymous"></script>
